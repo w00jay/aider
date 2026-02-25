@@ -13,7 +13,7 @@ from tqdm import tqdm
 
 def has_been_reopened(issue_number):
     timeline_url = f"{GITHUB_API_URL}/repos/{REPO_OWNER}/{REPO_NAME}/issues/{issue_number}/timeline"
-    response = requests.get(timeline_url, headers=headers)
+    response = requests.get(timeline_url, headers=headers, timeout=30)
     response.raise_for_status()
     events = response.json()
     return any(event["event"] == "reopened" for event in events if "event" in event)
@@ -79,6 +79,7 @@ def get_issues(state="open"):
         f"{GITHUB_API_URL}/repos/{REPO_OWNER}/{REPO_NAME}/issues",
         headers=headers,
         params={"state": state, "per_page": 1},
+        timeout=30
     )
     response.raise_for_status()
     total_count = int(response.headers.get("Link", "").split("page=")[-1].split(">")[0])
